@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import axios from "axios";
 import { onMounted, ref } from "vue";
+import type { Anime } from "../types/anime";
 
-const animeData = ref();
+const animeData = ref<Anime[]>([]);
+const animeSearch = ref<string>("");
 
 const getTopAnimes = async () => {
   try {
     const response = await axios.get("https://api.jikan.moe/v4/top/anime");
     animeData.value = response.data.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const searchAnime = () => {
+  try {
+    animeData.value = animeData.value.filter((anime: Anime) =>
+      anime.title.toLowerCase().includes(animeSearch.value.toLowerCase()),
+    );
   } catch (error) {
     console.error(error);
   }
@@ -23,12 +35,22 @@ onMounted(() => {
     <div class="flex items-center justify-between mb-8">
       <h1 class="text-2xl font-bold tracking-tight">Top Animes</h1>
 
-      <button
-        @click="getTopAnimes"
-        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 active:scale-95"
-      >
-        Get All Animes
-      </button>
+      <div class="flex items-center gap-2">
+        <input
+          v-model="animeSearch"
+          type="text"
+          class="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 w-64 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-95"
+          placeholder="Search"
+          @input="searchAnime()"
+        />
+        <button
+          class="bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-95"
+          @click="getTopAnimes(), (animeSearch = '')"
+          v-if="animeSearch"
+        >
+          x
+        </button>
+      </div>
     </div>
 
     <div

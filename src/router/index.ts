@@ -4,7 +4,7 @@ import TopAnimeView from "../views/TopAnimeView.vue"
 
 const routes = [
   {
-    path: '/anime',
+    path: '/',
     name: 'anime',
     component: AnimeView,
   },
